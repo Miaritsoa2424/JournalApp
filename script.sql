@@ -1,19 +1,19 @@
 CREATE TABLE auteur(
-   id COUNTER,
+   id SERIAL,
    nom VARCHAR(100) NOT NULL,
    bio TEXT,
    PRIMARY KEY(id)
 );
 
 CREATE TABLE categorie(
-   id COUNTER,
+   id SERIAL,
    nom VARCHAR(100) NOT NULL,
    PRIMARY KEY(id),
    UNIQUE(nom)
 );
 
 CREATE TABLE statut(
-   id COUNTER,
+   id SERIAL,
    nom VARCHAR(50) NOT NULL,
    rang INT NOT NULL,
    role_min INT NOT NULL,
@@ -21,14 +21,14 @@ CREATE TABLE statut(
 );
 
 CREATE TABLE role(
-   id COUNTER,
+   id SERIAL,
    libelle VARCHAR(50),
    rang INT,
    PRIMARY KEY(id)
 );
 
 CREATE TABLE utilisateur(
-   id COUNTER,
+   id SERIAL,
    nom VARCHAR(100),
    email VARCHAR(150) NOT NULL,
    mot_de_passe TEXT NOT NULL,
@@ -40,7 +40,7 @@ CREATE TABLE utilisateur(
 );
 
 CREATE TABLE articles(
-   id COUNTER,
+   id SERIAL,
    titre VARCHAR(255) NOT NULL,
    slug VARCHAR(255) NOT NULL,
    date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -56,7 +56,7 @@ CREATE TABLE articles(
 );
 
 CREATE TABLE media(
-   id COUNTER,
+   id SERIAL,
    url TEXT NOT NULL,
    article_id INT NOT NULL,
    PRIMARY KEY(id),
@@ -64,7 +64,7 @@ CREATE TABLE media(
 );
 
 CREATE TABLE article_like(
-   id COUNTER,
+   id SERIAL,
    article_id INT NOT NULL,
    utilisateur_id INT NOT NULL,
    PRIMARY KEY(id),
@@ -74,7 +74,7 @@ CREATE TABLE article_like(
 );
 
 CREATE TABLE statut_article(
-   id COUNTER,
+   id SERIAL,
    date_statut DATETIME NOT NULL,
    utilisateur_id INT NOT NULL,
    id_1 INT NOT NULL,
@@ -86,7 +86,7 @@ CREATE TABLE statut_article(
 );
 
 CREATE TABLE commentaire(
-   id COUNTER,
+   id SERIAL,
    contenu TEXT NOT NULL,
    date_commentaire DATETIME DEFAULT CURRENT_TIMESTAMP,
    article_id INT NOT NULL,
