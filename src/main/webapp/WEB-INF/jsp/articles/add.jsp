@@ -35,22 +35,48 @@
 
      <script src="https://cdn.tiny.cloud/1/vtu0zp1z7rkp0ym8rbgnn5yw9qfkn0pgffvz1f2wgj9ycs4v/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 
-    <script>
-        tinymce.init({
-            selector: '#contenu',
-            height: 400,
-            menubar: true,
-            plugins: [
-                'advlist', 'autolink', 'lists', 'link', 'image', 'charmap',
-                'preview', 'anchor', 'searchreplace', 'visualblocks',
-                'code', 'fullscreen', 'insertdatetime', 'media', 'table',
-                'help', 'wordcount'
-            ],
-            toolbar: 'undo redo | formatselect | bold italic backcolor | \
-                      alignleft aligncenter alignright alignjustify | \
-                      bullist numlist outdent indent | removeformat | help'
-        });
-    </script>
+   <script>
+tinymce.init({
+    selector: '#contenuHtml',
+    height: 400,
+
+    plugins: 'image media link code',
+    toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | image media link | code',
+
+    automatic_uploads: true,
+    images_upload_url: '/upload/image',
+
+    file_picker_types: 'image media',
+
+    file_picker_callback: function(callback, value, meta) {
+        let input = document.createElement('input');
+        input.setAttribute('type', 'file');
+
+        if (meta.filetype === 'image') {
+            input.setAttribute('accept', 'image/*');
+        } else if (meta.filetype === 'media') {
+            input.setAttribute('accept', 'video/*');
+        }
+
+        input.onchange = function() {
+            let file = this.files[0];
+            let formData = new FormData();
+            formData.append("file", file);
+
+            fetch('/upload/file', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                callback(result.location);
+            });
+        };
+
+        input.click();
+    }
+});
+</script>
 </head>
 <body>
     <div class="container">
@@ -127,8 +153,13 @@
                                       rows="2" placeholder="Description courte pour le SEO (optionnel)"></textarea>
                             <small class="text-muted">Recommandé : 150-160 caractères</small>
                         </div>
-                         <label for="contenu">Contenu :</label><br>
-                            <textarea id="contenu" name="contenu"></textarea><br><br>
+                        <div class="mb-3">
+                            <label for="contenuHtml" class="form-label required">Contenu de l'article</label>
+                            <textarea id="contenuHtml" name="contenuHtml" placeholder="Rédigez le contenu de votre article ici..."></textarea>
+                            <div id="contenuError" class="text-danger mt-1" style="display: none;">
+                                <i class="bi bi-exclamation-circle"></i> Le contenu de l'article est requis
+                            </div>
+                        </div>
                         <%-- <div class="mb-3">
                             <label for="contenuHtml" class="form-label required">Contenu de l'article</label>
                             <textarea class="form-control" id="contenuHtml" name="contenuHtml"
@@ -175,6 +206,28 @@
                     .replace(/[^a-z0-9]+/g, '-')
                     .replace(/^-|-$/g, '');
                 slugInput.value = slug;
+            }
+        });
+
+        // Validation du contenu TinyMCE avant soumission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // Récupérer le contenu de TinyMCE
+            const contenu = tinymce.get('contenuHtml').getContent();
+            const errorDiv = document.getElementById('contenuError');
+
+            // Vérifier si le contenu est vide (sans compter les balises HTML vides)
+            const contenuTexte = contenu.replace(/<[^>]*>/g, '').trim();
+
+            if (!contenuTexte) {
+                e.preventDefault(); // Empêcher la soumission
+                errorDiv.style.display = 'block';
+                // Faire défiler vers l'éditeur
+                tinymce.get('contenuHtml').focus();
+                return false;
+            } else {
+                errorDiv.style.display = 'none';
+                // Transférer le contenu au textarea avant soumission
+                tinymce.get('contenuHtml').save();
             }
         });
     </script>
