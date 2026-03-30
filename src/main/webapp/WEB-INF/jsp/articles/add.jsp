@@ -111,9 +111,9 @@
                             <small class="text-muted">Recommandé : 150-160 caractères</small>
                         </div>
                         <div class="mb-3">
-                            <%-- <label for="contenuHtml" class="form-label required">Contenu de l'article</label>
-                            <textarea id="contenuHtml" name="contenuHtml" placeholder="Rédigez le contenu de votre article ici..."></textarea> --%>
-                            <textarea id="myEditor" name="content">
+                            <label for="contenuHtml" class="form-label required">Contenu de l'article</label>
+                            <%-- <textarea id="contenuHtml" name="contenuHtml" placeholder="Rédigez le contenu de votre article ici..."></textarea>  --%>
+                            <textarea id="contenuHtml" name="contenuHtml">
                                 <p>Écris ici ton texte...</p>
                             </textarea>
                             <div id="contenuError" class="text-danger mt-1" style="display: none;">
@@ -153,12 +153,44 @@
     <script>
         // Initialize TinyMCE
         tinymce.init({
-            selector: '#myEditor',
-            plugins: 'lists link image',
-            toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | bullist numlist | link image',
-            height: 300,
-            license_key: 'gpl'
+            selector: '#contenuHtml',
+            plugins: 'lists link image media code',
+            toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | bullist numlist | link image media',
+            height: 600,
+            license_key: 'gpl',
+            automatic_uploads: true,
+            images_upload_url: '/upload/image',
+            file_picker_types: 'image media',
+            file_picker_callback: function(callback, value, meta) {
+                let input = document.createElement('input');
+                input.setAttribute('type', 'file');
+
+                if (meta.filetype === 'image') {
+                    input.setAttribute('accept', 'image/*');
+                } else if (meta.filetype === 'media') {
+                    input.setAttribute('accept', 'video/*');
+                }
+
+                input.onchange = function() {
+                    let file = this.files[0];
+                    let formData = new FormData();
+                    formData.append("file", file);
+
+                    fetch('/upload/file', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        callback(result.location);
+                    });
+                };
+
+                input.click();
+            }
         });
+
+        
 
         // Générer automatiquement le slug depuis le titre
         document.getElementById('titre').addEventListener('input', function() {
@@ -176,7 +208,7 @@
         // Validation du contenu TinyMCE avant soumission
         document.querySelector('form').addEventListener('submit', function(e) {
             // Récupérer le contenu de TinyMCE
-            const contenu = tinymce.get('myEditor').getContent();
+            const contenu = tinymce.get('contenuHtml').getContent();
             const errorDiv = document.getElementById('contenuError');
 
             // Vérifier si le contenu est vide (sans compter les balises HTML vides)
@@ -186,12 +218,12 @@
                 e.preventDefault(); // Empêcher la soumission
                 errorDiv.style.display = 'block';
                 // Faire défiler vers l'éditeur
-                tinymce.get('myEditor').focus();
+                tinymce.get('contenuHtml').focus();
                 return false;
             } else {
                 errorDiv.style.display = 'none';
                 // Transférer le contenu au textarea avant soumission
-                tinymce.get('myEditor').save();
+                tinymce.get('contenuHtml').save();
             }
         });
     </script>
