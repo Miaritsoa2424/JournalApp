@@ -16,7 +16,8 @@ import java.util.List;
 public class Articles {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "articles_seq")
+    @SequenceGenerator(name = "articles_seq", sequenceName = "articles_id_seq", allocationSize = 1)
     private Long id;
 
     @Column(nullable = false)
