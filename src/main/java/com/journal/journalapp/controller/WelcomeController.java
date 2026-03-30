@@ -18,6 +18,6 @@ public class WelcomeController {
     public String welcomePage(Model model) {
         model.addAttribute("message", "Bienvenue dans JournalApp!");
         model.addAttribute("description", "Votre application de gestion de journal");
-        return "welcome";
+        return "articles/test";
     }
 }
