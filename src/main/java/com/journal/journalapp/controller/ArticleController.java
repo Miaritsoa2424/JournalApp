@@ -31,6 +31,7 @@ public class ArticleController {
     public String addArticle(@ModelAttribute Articles article,
                            @RequestParam Long categorieId,
                            @RequestParam Long auteurId,
+                           @RequestParam(required = false) String publier,
                            RedirectAttributes redirectAttributes) {
         try {
             // Récupérer la catégorie et l'auteur
@@ -42,8 +43,8 @@ public class ArticleController {
             auteur.setId(auteurId);
             article.setAuteur(auteur);
 
-            // Sauvegarder l'article
-            articleService.saveArticle(article);
+            // Sauvegarder l'article avec publication si demandé
+            articleService.saveArticle(article, publier != null);
 
             redirectAttributes.addFlashAttribute("success", "Article ajouté avec succès!");
             return "redirect:/articles/list";

@@ -36,47 +36,47 @@
      <script src="https://cdn.tiny.cloud/1/vtu0zp1z7rkp0ym8rbgnn5yw9qfkn0pgffvz1f2wgj9ycs4v/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 
    <script>
-tinymce.init({
-    selector: '#contenuHtml',
-    height: 400,
+    tinymce.init({
+        selector: '#contenuHtml',
+        height: 400,
 
-    plugins: 'image media link code',
-    toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | image media link | code',
+        plugins: 'image media link code',
+        toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | image media link | code',
 
-    automatic_uploads: true,
-    images_upload_url: '/upload/image',
+        automatic_uploads: true,
+        images_upload_url: '/upload/image',
 
-    file_picker_types: 'image media',
+        file_picker_types: 'image media',
 
-    file_picker_callback: function(callback, value, meta) {
-        let input = document.createElement('input');
-        input.setAttribute('type', 'file');
+        file_picker_callback: function(callback, value, meta) {
+            let input = document.createElement('input');
+            input.setAttribute('type', 'file');
 
-        if (meta.filetype === 'image') {
-            input.setAttribute('accept', 'image/*');
-        } else if (meta.filetype === 'media') {
-            input.setAttribute('accept', 'video/*');
+            if (meta.filetype === 'image') {
+                input.setAttribute('accept', 'image/*');
+            } else if (meta.filetype === 'media') {
+                input.setAttribute('accept', 'video/*');
+            }
+
+            input.onchange = function() {
+                let file = this.files[0];
+                let formData = new FormData();
+                formData.append("file", file);
+
+                fetch('/upload/file', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(result => {
+                    callback(result.location);
+                });
+            };
+
+            input.click();
         }
-
-        input.onchange = function() {
-            let file = this.files[0];
-            let formData = new FormData();
-            formData.append("file", file);
-
-            fetch('/upload/file', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(result => {
-                callback(result.location);
-            });
-        };
-
-        input.click();
-    }
-});
-</script>
+    });
+    </script>
 </head>
 <body>
     <div class="container">
@@ -160,11 +160,6 @@ tinymce.init({
                                 <i class="bi bi-exclamation-circle"></i> Le contenu de l'article est requis
                             </div>
                         </div>
-                        <%-- <div class="mb-3">
-                            <label for="contenuHtml" class="form-label required">Contenu de l'article</label>
-                            <textarea class="form-control" id="contenuHtml" name="contenuHtml"
-                                      rows="12" required placeholder="Rédigez le contenu de votre article ici..."></textarea>
-                        </div> --%>
 
                         <div class="mb-3 form-check">
                             <input type="checkbox" class="form-check-input" id="publier" name="publier">

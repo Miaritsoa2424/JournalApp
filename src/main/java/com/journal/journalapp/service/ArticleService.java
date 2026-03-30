@@ -1,5 +1,6 @@
 package com.journal.journalapp.service;
 
+import com.journal.journalapp.dto.ArticleWithLikesDTO;
 import com.journal.journalapp.model.Articles;
 import com.journal.journalapp.model.Auteur;
 import com.journal.journalapp.model.Categorie;
@@ -12,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ArticleService {
@@ -35,6 +38,11 @@ public class ArticleService {
 
     @Transactional
     public Articles saveArticle(Articles article) {
+        return saveArticle(article, false);
+    }
+
+    @Transactional
+    public Articles saveArticle(Articles article, boolean publier) {
         // Générer le slug à partir du titre si nécessaire
         if (article.getSlug() == null || article.getSlug().isEmpty()) {
             article.setSlug(generateSlug(article.getTitre()));
@@ -43,6 +51,11 @@ public class ArticleService {
         // Définir la date de création si non définie
         if (article.getDateCreation() == null) {
             article.setDateCreation(LocalDateTime.now());
+        }
+
+        // Définir la date de publication si publier est true
+        if (publier && article.getDatePublication() == null) {
+            article.setDatePublication(LocalDateTime.now());
         }
 
         return articlesRepository.save(article);
@@ -61,5 +74,19 @@ public class ArticleService {
 
     public List<Articles> getAllArticles() {
         return articlesRepository.findAll();
+    }
+
+    public List<ArticleWithLikesDTO> getPublishedArticlesWithLikes() {
+        List<Object[]> results = articlesRepository.findPublishedArticlesWithLikesCount();
+        return results.stream()
+                .map(result -> new ArticleWithLikesDTO(
+                        (Articles) result[0],
+                        (Long) result[1]
+                ))
+                .collect(Collectors.toList());
+    }
+
+    public Optional<Articles> getArticleBySlug(String slug) {
+        return articlesRepository.findBySlug(slug);
     }
 }
